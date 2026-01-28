@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planner - CA Study Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        .dark body {
+            background-color: #111827;
+        }
+
+        .header-gradient {
+            background: linear-gradient(-45deg, #4f46e5, #ec4899, #22d3ee, #f59e0b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .progress-circle {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(#7c3aed calc(var(--progress, 0) * 1%), #e5e7eb 0);
+            transition: background 0.5s;
+        }
+
+        .progress-circle::before {
+            content: "";
+            position: absolute;
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .dark .progress-circle::before {
+            background-color: #1f2937;
+        }
+
+        .progress-value {
+            position: relative;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        /* Calendar Styles */
+        .calendar-day {
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover:not(.empty) {
+            background-color: #e0e7ff;
+            cursor: pointer;
+        }
+
+        .dark .calendar-day:hover:not(.empty) {
+            background-color: #374151;
+        }
+
+        .calendar-day.selected {
+            background-color: #4f46e5 !important;
+            color: white !important;
+        }
+
+        .calendar-day.today {
+            border: 2px solid #4f46e5;
+        }
+
+        /* Task Item Animation */
+        .task-item {
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            transform: translateX(4px);
+        }
+
+        /* Custom scrollbar for tasks */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+        }
+    </style>
+</head>
+
+<body class="dark:bg-gray-900">
+
+    <!-- Main Container -->
+    <div class="w-full min-h-screen">
+        <!-- Header Section -->
+        <header class="header-gradient p-8 rounded-b-3xl shadow-lg">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div id="header-title-container">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight flex items-center">
+                        <span id="student-name">CA Add Name</span>
+                        <button id="edit-name-btn" class="ml-3 text-white/80 hover:text-white text-lg"><i
+                                class="fas fa-pencil-alt"></i></button>
+                    </h1>
+                    <p class="text-lg font-semibold text-white/80">ROAD TO BECOME CA</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="progress-circle" style="--progress: 0;" title="Overall Progress">
+                        <span class="progress-value">0%</span>
+                    </div>
+                    <button id="theme-toggle" class="text-white text-2xl"><i class="fas fa-moon"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content Area -->
+        <div class="max-w-7xl mx-auto p-4 md:p-8">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-lg min-h-[600px] flex flex-col md:flex-row gap-8">
+
+                <!-- Sidebar / Calendar -->
+                <div class="w-full md:w-1/3 flex flex-col">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Planner</h2>
+                        <a href="index.html"
+                            class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"><i
+                                class="fas fa-arrow-left mr-2"></i>Home</a>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 shadow-inner mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <button id="prev-month" class="text-gray-600 dark:text-gray-300 hover:text-indigo-600"><i
+                                    class="fas fa-chevron-left"></i></button>
+                            <h3 id="current-month" class="font-bold text-lg text-gray-800 dark:text-white">January 2026
+                            </h3>
+                            <button id="next-month" class="text-gray-600 dark:text-gray-300 hover:text-indigo-600"><i
+                                    class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <div
+                            class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">
+                            <div>Su</div>
+                            <div>Mo</div>
+                            <div>Tu</div>
+                            <div>We</div>
+                            <div>Th</div>
+                            <div>Fr</div>
+                            <div>Sa</div>
+                        </div>
+                        <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-sm">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+
+                    <div
+                        class="mt-auto bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-100 dark:border-blue-800">
+                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-2">Tips</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Plan your day the night before. Stick to the
+                            schedule but be flexible with mishaps.</p>
+                    </div>
+                </div>
+
+                <!-- Main Task Area -->
+                <div class="w-full md:w-2/3 flex flex-col">
+                    <div class="flex justify-between items-end mb-4 border-b dark:border-gray-700 pb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400"
+                                id="selected-date-display">Select a Date</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400" id="tasks-count">0 tasks planned</p>
+                        </div>
+                        <button id="add-task-btn"
+                            class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 shadow-md transition-transform active:scale-95"><i
+                                class="fas fa-plus mr-2"></i>Add Task</button>
+                    </div>
+
+                    <div id="tasks-list" class="flex-grow overflow-y-auto custom-scrollbar space-y-3 p-2">
+                        <!-- Tasks go here -->
+                        <div class="text-center text-gray-400 mt-10 italic">No tasks for this day. Click 'Add Task' to
+                            start planning.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 transform transition-transform scale-95">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Add New Task</h3>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subject /
+                        Paper</label>
+                    <select id="task-subject"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+
+                <div id="chapter-container" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chapter /
+                        Target</label>
+                    <select id="task-chapter"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Select Chapter --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description
+                        (Optional)</label>
+                    <input type="text" id="task-desc" placeholder="e.g. Read first 20 pages"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Time
+                        (Optional)</label>
+                    <input type="time" id="task-time"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button id="save-task-btn"
+                        class="flex-1 bg-indigo-600 text-white py-2 rounded-lg font-bold hover:bg-indigo-700 transition">Save
+                        Task</button>
+                    <button id="cancel-task-btn"
+                        class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-300 transition">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Storage Logic -->
+    <script src="js/storage.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // StudyStore available
+
+            const studentNameEl = document.getElementById('student-name');
+            const editNameBtn = document.getElementById('edit-name-btn');
+
+            // --- Name Logic ---
+            const loadName = () => {
+                const savedName = localStorage.getItem('caStudentName');
+                studentNameEl.textContent = savedName || 'CA Add Name';
+            };
+
+            editNameBtn.addEventListener('click', () => {
+                const currentName = (studentNameEl.textContent.startsWith('CA ') ? studentNameEl.textContent.substring(3) : studentNameEl.textContent).replace('Add Name', '').trim();
+                const newName = prompt('Enter your name:', currentName);
+                if (newName && newName.trim() !== '') {
+                    localStorage.setItem('caStudentName', 'CA ' + newName.trim());
+                    loadName();
+                } else if (newName === '') { // If user enters an empty string, reset to default
+                    localStorage.removeItem('caStudentName');
+                    loadName();
+                }
+            });
+
+            // --- Dark Mode Logic ---
+            const themeToggle = document.getElementById('theme-toggle');
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+            themeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+                themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            });
+
+            // --- Planner Logic ---
+            let plannerData = JSON.parse(localStorage.getItem('caPlannerData')) || {};
+            let currentDate = new Date();
+            let selectedDateStr = new Date().toISOString().split('T')[0];
+
+            const calendarGrid = document.getElementById('calendar-grid');
+            const currentMonthEl = document.getElementById('current-month');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+
+            const selectedDateDisplay = document.getElementById('selected-date-display');
+            const tasksList = document.getElementById('tasks-list');
+            const tasksCount = document.getElementById('tasks-count');
+            const addTaskBtn = document.getElementById('add-task-btn');
+
+            const taskModal = document.getElementById('task-modal');
+            const taskSubject = document.getElementById('task-subject');
+            const taskChapter = document.getElementById('task-chapter');
+            const chapterContainer = document.getElementById('chapter-container');
+            const taskDesc = document.getElementById('task-desc');
+            const taskTime = document.getElementById('task-time');
+            const saveTaskBtn = document.getElementById('save-task-btn');
+            const cancelTaskBtn = document.getElementById('cancel-task-btn');
+
+            let allPapersData = {}; // Will load from StudyStore
+
+            const renderCalendar = () => {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+
+                currentMonthEl.textContent = new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' });
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                calendarGrid.innerHTML = '';
+
+                // Empty slots
+                for (let i = 0; i < firstDay; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'p-2 empty';
+                    calendarGrid.appendChild(div);
+                }
+
+                // Days
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const div = document.createElement('div');
+                    div.className = `calendar-day p-2 rounded-lg text-gray-700 dark:text-gray-300 font-medium relative`;
+                    div.textContent = day;
+
+                    if (dateStr === selectedDateStr) div.classList.add('selected');
+                    if (dateStr === new Date().toISOString().split('T')[0]) div.classList.add('today');
+
+                    // Dot for tasks
+                    if (plannerData[dateStr] && plannerData[dateStr].length > 0) {
+                        const allDone = plannerData[dateStr].every(t => t.completed);
+                        const dot = document.createElement('div');
+                        dot.className = `absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 rounded-full ${allDone ? 'bg-green-500' : 'bg-red-400'}`;
+                        div.appendChild(dot);
+                    }
+
+                    div.addEventListener('click', () => {
+                        selectedDateStr = dateStr;
+                        renderCalendar(); // Re-render to update selection style
+                        renderTasks();
+                    });
+
+                    calendarGrid.appendChild(div);
+                }
+            };
+
+            prevMonthBtn.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
+            nextMonthBtn.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
+
+            const renderTasks = () => {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                selectedDateDisplay.textContent = new Date(selectedDateStr).toLocaleDateString(undefined, options);
+
+                const tasks = plannerData[selectedDateStr] || [];
+                tasksCount.textContent = `${tasks.length} task${tasks.length !== 1 ? 's' : ''} planned`;
+                tasksList.innerHTML = '';
+
+                if (tasks.length === 0) {
+                    tasksList.innerHTML = `<div class="text-center text-gray-400 mt-10 italic flex flex-col items-center"><i class="fas fa-clipboard-list text-4xl mb-3 opacity-20"></i>No tasks for this day.<br>Click 'Add Task' to start planning.</div>`;
+                    return;
+                }
+
+                tasks.forEach((task, index) => {
+                    const div = document.createElement('div');
+                    div.className = `task-item bg-white dark:bg-gray-700/50 p-4 rounded-lg shadow-sm border-l-4 ${task.completed ? 'border-green-500 opacity-60' : 'border-indigo-500'} flex justify-between items-center group`;
+
+                    div.innerHTML = `
+                        <div class="flex items-center space-x-3 overflow-hidden cursor-pointer" onclick="toggleTask(${index})">
+                            <div class="w-6 h-6 rounded-full border-2 ${task.completed ? 'bg-green-500 border-green-500' : 'border-gray-400 dark:border-gray-500'} flex items-center justify-center transition-colors">
+                                ${task.completed ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
+                            </div>
+                            <div class="truncate">
+                                <h4 class="${task.completed ? 'line-through text-gray-500' : 'text-gray-800 dark:text-white'} font-bold text-sm truncate">${task.subject}</h4>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">${task.chapter ? task.chapter + ' - ' : ''}${task.desc || 'No Description'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 pl-2">
+                            ${task.time ? `<span class="text-xs bg-gray-100 dark:bg-gray-600 px-2 py-1 rounded text-gray-600 dark:text-gray-300 whitespace-nowrap">${task.time}</span>` : ''}
+                            <button onclick="deleteTask(${index})" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity p-1"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    tasksList.appendChild(div);
+                });
+            };
+
+            const toggleTask = (index) => {
+                plannerData[selectedDateStr][index].completed = !plannerData[selectedDateStr][index].completed;
+                savePlannerData();
+                renderTasks();
+                renderCalendar(); // Update dots
+            };
+
+            const deleteTask = (index) => {
+                if (confirm("Delete this task?")) {
+                    plannerData[selectedDateStr].splice(index, 1);
+                    if (plannerData[selectedDateStr].length === 0) delete plannerData[selectedDateStr];
+                    savePlannerData();
+                    renderTasks();
+                    renderCalendar();
+                }
+            };
+
+            // Expose to global scope for HTML onclick
+            window.toggleTask = toggleTask;
+            window.deleteTask = deleteTask;
+
+            const savePlannerData = () => {
+                localStorage.setItem('caPlannerData', JSON.stringify(plannerData));
+            };
+
+            // --- Modal Logic ---
+            addTaskBtn.addEventListener('click', () => {
+                // Populate subjects freshly to pick up any changes
+                populateSubjects();
+
+                taskSubject.value = '';
+                taskChapter.innerHTML = '<option value="">-- Select Chapter --</option>';
+                chapterContainer.classList.add('hidden');
+                taskDesc.value = '';
+                taskTime.value = '';
+
+                taskModal.classList.remove('hidden');
+                taskModal.classList.add('flex');
+            });
+
+            const populateSubjects = () => {
+                allPapersData = StudyStore.getData(); // Get fresh data
+                taskSubject.innerHTML = '<option value="">-- Select Subject --</option>';
+
+                for (const paperId in allPapersData) {
+                    const paper = allPapersData[paperId];
+                    const option = document.createElement('option');
+                    option.value = paperId;
+                    option.textContent = paper.name;
+                    taskSubject.appendChild(option);
+                }
+                option = document.createElement('option');
+                option.value = "Other";
+                option.textContent = "Other / General";
+                taskSubject.appendChild(option);
+            };
+
+            taskSubject.addEventListener('change', () => {
+                const pid = taskSubject.value;
+                taskChapter.innerHTML = '<option value="">-- Select Chapter --</option>';
+
+                if (pid && allPapersData[pid] && allPapersData[pid].chapters) {
+                    chapterContainer.classList.remove('hidden');
+                    const chapters = allPapersData[pid].chapters;
+                    chapters.forEach(ch => {
+                        const opt = document.createElement('option');
+                        opt.value = ch.name;
+                        opt.textContent = ch.name;
+                        taskChapter.appendChild(opt);
+                    });
+                } else if (pid === 'Other' || !pid) {
+                    chapterContainer.classList.add('hidden');
+                }
+            });
+
+            saveTaskBtn.addEventListener('click', () => {
+                const subjectId = taskSubject.value;
+                const subjectName = subjectId === 'Other' ? 'Other' : (allPapersData[subjectId]?.name || 'Unknown');
+                const chapter = taskChapter.value;
+                const desc = taskDesc.value.trim();
+                const time = taskTime.value;
+
+                if (!subjectId) {
+                    alert('Please select a subject.');
+                    return;
+                }
+
+                if (!plannerData[selectedDateStr]) plannerData[selectedDateStr] = [];
+
+                plannerData[selectedDateStr].push({
+                    subject: subjectName,
+                    chapter: chapter,
+                    desc: desc,
+                    time: time,
+                    completed: false
+                });
+
+                savePlannerData();
+                renderTasks();
+                renderCalendar();
+
+                taskModal.classList.add('hidden');
+                taskModal.classList.remove('flex');
+            });
+
+            cancelTaskBtn.addEventListener('click', () => {
+                taskModal.classList.add('hidden');
+                taskModal.classList.remove('flex');
+            });
+
+            // Overall Progress
+            const updateProgress = () => {
+                const overallPercentage = StudyStore.getOverallProgress();
+                const progressCircle = document.querySelector('.progress-circle');
+                const progressValue = document.querySelector('.progress-value');
+                if (progressCircle) progressCircle.style.setProperty('--progress', overallPercentage);
+                if (progressValue) progressValue.textContent = `${overallPercentage}%`;
+            };
+
+            // Initial Loads
+            loadName();
+            updateProgress();
+            renderCalendar();
+            renderTasks();
+            populateSubjects(); // Prepare for modal
+
+            // Listeners
+            window.addEventListener('storage', () => {
+                updateProgress();
+                // Also Refresh Subjects if data changed in another tab (paper deleted etc)
+                populateSubjects();
+            });
+            window.addEventListener('trackerDataChanged', () => {
+                updateProgress();
+                populateSubjects(); // KEY FIX: Ensure dropdowns update when data changes
+            });
+        });
+    </script>
+</body>
+
+</html>

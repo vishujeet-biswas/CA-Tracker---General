@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Important Docs - CA Study Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        .dark body {
+            background-color: #111827;
+        }
+
+        .header-gradient {
+            background: linear-gradient(-45deg, #4f46e5, #ec4899, #22d3ee, #f59e0b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .progress-circle {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(#7c3aed calc(var(--progress, 0) * 1%), #e5e7eb 0);
+            transition: background 0.5s;
+        }
+
+        .progress-circle::before {
+            content: "";
+            position: absolute;
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .dark .progress-circle::before {
+            background-color: #1f2937;
+        }
+
+        .progress-value {
+            position: relative;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        .doc-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="dark:bg-gray-900">
+
+    <!-- Main Container -->
+    <div class="w-full min-h-screen">
+        <!-- Header Section -->
+        <header class="header-gradient p-8 rounded-b-3xl shadow-lg">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div id="header-title-container">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight flex items-center">
+                        <span id="student-name">CA Add Name</span>
+                        <button id="edit-name-btn" class="ml-3 text-white/80 hover:text-white text-lg"><i
+                                class="fas fa-pencil-alt"></i></button>
+                    </h1>
+                    <p class="text-lg font-semibold text-white/80">ROAD TO BECOME CA</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="progress-circle" style="--progress: 0;" title="Overall Progress">
+                        <span class="progress-value">0%</span>
+                    </div>
+                    <button id="theme-toggle" class="text-white text-2xl"><i class="fas fa-moon"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content Area -->
+        <div class="max-w-7xl mx-auto p-4 md:p-8">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Important Documents</h2>
+                    <a href="index.html"
+                        class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Back to Home
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- CA Documents Category -->
+                    <div
+                        class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-800">
+                        <h3 class="text-xl font-bold text-blue-700 dark:text-blue-300 mb-4 flex items-center"><i
+                                class="fas fa-file-contract mr-2"></i>CA Documents</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Registration forms, exam forms,
+                            marksheets, articleship deeds, etc.</p>
+                        <hr class="border-blue-200 dark:border-blue-800 mb-4">
+                        <div id="cat-ca-docs" class="space-y-3 min-h-[100px]">
+                            <!-- Docs injected here -->
+                        </div>
+                        <button
+                            class="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
+                            onclick="openUploadModal('ca')"><i class="fas fa-plus mr-2"></i>Add Document</button>
+                    </div>
+
+                    <!-- Personal Details Category -->
+                    <div
+                        class="bg-emerald-50 dark:bg-emerald-900/20 p-6 rounded-xl border border-emerald-100 dark:border-emerald-800">
+                        <h3 class="text-xl font-bold text-emerald-700 dark:text-emerald-300 mb-4 flex items-center"><i
+                                class="fas fa-id-card mr-2"></i>Personal ID</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Aadhar, PAN, Passport photos,
+                            signatures, etc.</p>
+                        <hr class="border-emerald-200 dark:border-emerald-800 mb-4">
+                        <div id="cat-personal-docs" class="space-y-3 min-h-[100px]"></div>
+                        <button
+                            class="mt-4 w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors"
+                            onclick="openUploadModal('personal')"><i class="fas fa-plus mr-2"></i>Add Document</button>
+                    </div>
+
+                    <!-- Other Docs Category -->
+                    <div
+                        class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-xl border border-purple-100 dark:border-purple-800">
+                        <h3 class="text-xl font-bold text-purple-700 dark:text-purple-300 mb-4 flex items-center"><i
+                                class="fas fa-folder mr-2"></i>Other Docs</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Resumes, cover letters, reference
+                            materials, etc.</p>
+                        <hr class="border-purple-200 dark:border-purple-800 mb-4">
+                        <div id="cat-other-docs" class="space-y-3 min-h-[100px]"></div>
+                        <button
+                            class="mt-4 w-full bg-purple-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-purple-700 transition-colors"
+                            onclick="openUploadModal('other')"><i class="fas fa-plus mr-2"></i>Add Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-8 transform transition-transform scale-95">
+            <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Upload Document</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Document Name</label>
+                    <input type="text" id="doc-name-input" placeholder="e.g. Marksheet Nov 23"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+                    <select id="doc-category-select"
+                        class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ca">CA Documents</option>
+                        <option value="personal">Personal ID</option>
+                        <option value="other">Other Docs</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">File (Demo
+                        only)</label>
+                    <input type="file" id="doc-file-input"
+                        class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                </div>
+                <div class="flex space-x-3 pt-4">
+                    <button id="save-doc-btn"
+                        class="flex-1 bg-indigo-600 text-white py-2 rounded-lg font-bold hover:bg-indigo-700 transition">Save</button>
+                    <button id="cancel-doc-btn"
+                        class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-300 transition">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Storage Logic -->
+    <script src="js/storage.js"></script>
+
+    <script>
+        // Global function for onclick access
+        let openUploadModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // StudyStore available
+
+            const studentNameEl = document.getElementById('student-name');
+            const editNameBtn = document.getElementById('edit-name-btn');
+
+            // --- Name Logic ---
+            const loadName = () => {
+                const savedName = localStorage.getItem('caStudentName');
+                studentNameEl.textContent = savedName || 'CA Add Name';
+            };
+
+            editNameBtn.addEventListener('click', () => {
+                const currentName = (studentNameEl.textContent.startsWith('CA ') ? studentNameEl.textContent.substring(3) : studentNameEl.textContent).replace('Add Name', '').trim();
+                const newName = prompt('Enter your name:', currentName);
+                if (newName && newName.trim() !== '') {
+                    localStorage.setItem('caStudentName', 'CA ' + newName.trim());
+                    loadName();
+                } else if (newName === '') { // If user enters an empty string, reset to default
+                    localStorage.removeItem('caStudentName');
+                    loadName();
+                }
+            });
+
+            // --- Dark Mode Logic ---
+            const themeToggle = document.getElementById('theme-toggle');
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+            themeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+                themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            });
+
+            // --- Docs Logic ---
+            const uploadModal = document.getElementById('upload-modal');
+            const docNameInput = document.getElementById('doc-name-input');
+            const docCategorySelect = document.getElementById('doc-category-select');
+            const docFileInput = document.getElementById('doc-file-input');
+            const saveDocBtn = document.getElementById('save-doc-btn');
+            const cancelDocBtn = document.getElementById('cancel-doc-btn');
+
+            let docsData = JSON.parse(localStorage.getItem('caDocsData')) || { ca: [], personal: [], other: [] };
+
+            const renderDocs = () => {
+                ['ca', 'personal', 'other'].forEach(cat => {
+                    const container = document.getElementById(`cat-${cat}-docs`);
+                    container.innerHTML = '';
+                    const docs = docsData[cat] || [];
+
+                    if (docs.length === 0) {
+                        container.innerHTML = '<p class="text-xs text-gray-400 italic">No documents yet.</p>';
+                    } else {
+                        docs.forEach((doc, index) => {
+                            const div = document.createElement('div');
+                            div.className = "doc-card flex items-center justify-between bg-white dark:bg-gray-700 p-3 rounded-lg shadow-sm border border-gray-100 dark:border-gray-600";
+                            div.innerHTML = `
+                                <div class="flex items-center space-x-3 overflow-hidden">
+                                    <div class="bg-gray-100 dark:bg-gray-600 p-2 rounded-md"><i class="fas fa-file-alt text-gray-500 dark:text-gray-300"></i></div>
+                                    <div class="truncate">
+                                        <p class="text-sm font-semibold text-gray-800 dark:text-white truncate">${doc.name}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">${new Date(doc.date).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <button onclick="deleteDoc('${cat}', ${index})" class="text-red-400 hover:text-red-600 ml-2"><i class="fas fa-trash"></i></button>
+                            `;
+                            container.appendChild(div);
+                        });
+                    }
+                });
+            };
+
+            openUploadModal = (category) => {
+                docCategorySelect.value = category;
+                docNameInput.value = '';
+                docFileInput.value = '';
+                uploadModal.classList.remove('hidden');
+                uploadModal.classList.add('flex');
+            };
+
+            const closeUploadModal = () => {
+                uploadModal.classList.add('hidden');
+                uploadModal.classList.remove('flex');
+            };
+
+            saveDocBtn.addEventListener('click', () => {
+                const name = docNameInput.value.trim();
+                const category = docCategorySelect.value;
+                if (name) {
+                    if (!docsData[category]) docsData[category] = [];
+                    docsData[category].push({
+                        name: name,
+                        date: new Date().toISOString()
+                    });
+                    localStorage.setItem('caDocsData', JSON.stringify(docsData));
+                    renderDocs();
+                    closeUploadModal();
+                } else {
+                    alert('Please enter a document name.');
+                }
+            });
+
+            cancelDocBtn.addEventListener('click', closeUploadModal);
+
+            window.deleteDoc = (cat, index) => {
+                if (confirm("Delete this document?")) {
+                    docsData[cat].splice(index, 1);
+                    localStorage.setItem('caDocsData', JSON.stringify(docsData));
+                    renderDocs();
+                }
+            };
+
+            // Overall Progress
+            const updateProgress = () => {
+                const overallPercentage = StudyStore.getOverallProgress();
+                const progressCircle = document.querySelector('.progress-circle');
+                const progressValue = document.querySelector('.progress-value');
+                if (progressCircle) progressCircle.style.setProperty('--progress', overallPercentage);
+                if (progressValue) progressValue.textContent = `${overallPercentage}%`;
+            };
+
+            // Initial Load
+            loadName();
+            renderDocs();
+            updateProgress();
+
+            window.addEventListener('storage', updateProgress);
+            window.addEventListener('trackerDataChanged', updateProgress);
+        });
+    </script>
+</body>
+
+</html>
